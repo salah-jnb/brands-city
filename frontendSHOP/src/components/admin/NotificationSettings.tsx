@@ -99,18 +99,6 @@ const NotificationSettings: React.FC = () => {
     }
   };
 
-  const sendTest = async () => {
-    const registration = await getReadyRegistration();
-    if (!registration) return;
-    await registration.showNotification('Notification de test', {
-      body: 'Tout fonctionne : vous serez prévenu à chaque nouvelle commande.',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/badge-96.png',
-      tag: 'test',
-      data: { url: '/admin/orders' },
-    });
-  };
-
   const install = async () => {
     const accepted = await promptInstall();
     if (accepted) toast.success('Application installée');
@@ -173,10 +161,6 @@ const NotificationSettings: React.FC = () => {
           )}
           {status === 'on' && (
             <>
-              <Button variant="outline" onClick={sendTest} className="h-12 sm:h-10 gap-2">
-                <BellRing className="h-4 w-4" />
-                Envoyer un test
-              </Button>
               <Button variant="ghost" onClick={disable} disabled={busy} className="h-12 sm:h-10 gap-2 text-muted-foreground">
                 <BellOff className="h-4 w-4" />
                 Désactiver
