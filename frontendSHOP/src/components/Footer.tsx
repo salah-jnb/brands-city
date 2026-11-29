@@ -106,17 +106,6 @@ const Footer: React.FC = () => {
           <p className="text-muted-foreground text-sm">
             © 2024 Brands City. Tous droits réservés.
           </p>
-          <div className="flex gap-6">
-            <a href="#" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-              Mentions légales
-            </a>
-            <a href="#" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-              CGV
-            </a>
-            <a href="#" className="text-muted-foreground hover:text-primary transition-colors text-sm">
-              Confidentialité
-            </a>
-          </div>
         </div>
       </div>
     </footer>
