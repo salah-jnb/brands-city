@@ -12,6 +12,7 @@ import {
 import { Order, OrderStatus } from '@/types';
 import { ordersApi, getImageUrl } from '@/services/api';
 import { toast } from 'sonner';
+import { useAutoRefresh } from '@/hooks/useAutoRefresh';
 import Loader from '@/components/Loader';
 import { responsiveDialog, dialogHeaderClass, dialogBodyClass, dialogFooterClass } from '@/components/admin/dialogClasses';
 
@@ -32,17 +33,21 @@ const AdminOrders: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<OrderStatus | 'all'>('all');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
+  const fetchOrders = async (silent = false) => {
+    if (!silent) setIsLoading(true);
+    const response = await ordersApi.getAll();
+    if (response.data) {
+      setOrders(response.data);
+    }
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    const fetchOrders = async () => {
-      setIsLoading(true);
-      const response = await ordersApi.getAll();
-      if (response.data) {
-        setOrders(response.data);
-      }
-      setIsLoading(false);
-    };
     fetchOrders();
   }, []);
+
+  // Rafraîchissement automatique : les nouvelles commandes apparaissent sans recharger
+  useAutoRefresh(() => fetchOrders(true));
 
   const filteredOrders = orders.filter((order) => {
     const q = searchQuery.trim().toLowerCase();

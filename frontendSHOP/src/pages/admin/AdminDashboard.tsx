@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Package, ShoppingBag, Banknote, Clock, ArrowUpRight } from 'lucide-react';
 import { shoesApi, ordersApi, getImageUrl } from '@/services/api';
 import { Shoe, Order, OrderStatus } from '@/types';
+import { useAutoRefresh } from '@/hooks/useAutoRefresh';
 import Loader from '@/components/Loader';
 import NotificationSettings from '@/components/admin/NotificationSettings';
 
@@ -22,16 +23,20 @@ const AdminDashboard: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const fetchData = async (silent = false) => {
+    if (!silent) setIsLoading(true);
+    const [shoesRes, ordersRes] = await Promise.all([shoesApi.getAll(), ordersApi.getAll()]);
+    if (shoesRes.data) setShoes(shoesRes.data);
+    if (ordersRes.data) setOrders(ordersRes.data);
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      const [shoesRes, ordersRes] = await Promise.all([shoesApi.getAll(), ordersApi.getAll()]);
-      if (shoesRes.data) setShoes(shoesRes.data);
-      if (ordersRes.data) setOrders(ordersRes.data);
-      setIsLoading(false);
-    };
     fetchData();
   }, []);
+
+  // Rafraîchissement automatique des chiffres et des commandes récentes
+  useAutoRefresh(() => fetchData(true));
 
   // Le chiffre d'affaires ne compte pas les commandes annulées
   const stats = {
