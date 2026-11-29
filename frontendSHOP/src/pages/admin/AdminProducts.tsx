@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import OriginalBadge from '@/components/OriginalBadge';
+import SizeStockGrid, { emptySizes } from '@/components/admin/SizeStockGrid';
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,9 @@ const AdminProducts: React.FC = () => {
   const [newColorFile, setNewColorFile] = useState<File | null>(null);
   
   // Form colors state (for new product)
-  const [formColors, setFormColors] = useState<{ colorName: string; colorCode: string; imageUrl: string; file?: File }[]>([]);
+  const [formColors, setFormColors] = useState<{ colorName: string; colorCode: string; imageUrl: string; file?: File; sizes: { size: number; quantity: number }[] }[]>([]);
+  const [newFormColorSizes, setNewFormColorSizes] = useState(emptySizes());
+  const [newColorSizes, setNewColorSizes] = useState(emptySizes());
   const [newFormColor, setNewFormColor] = useState({ colorName: '', colorCode: '#000000', imageUrl: '' });
   const [newFormColorFile, setNewFormColorFile] = useState<File | null>(null);
   const [isCustomBrand, setIsCustomBrand] = useState(false);
@@ -101,15 +104,7 @@ const AdminProducts: React.FC = () => {
       price: '',
       isOriginal: false,
       imageUrl: '',
-      sizes: [
-        { id: 0, size: 39, quantity: 0 },
-        { id: 0, size: 40, quantity: 0 },
-        { id: 0, size: 41, quantity: 0 },
-        { id: 0, size: 42, quantity: 0 },
-        { id: 0, size: 43, quantity: 0 },
-        { id: 0, size: 44, quantity: 0 },
-        { id: 0, size: 45, quantity: 0 },
-      ],
+      sizes: [] as { id: number; colorId?: number | null; size: number; quantity: number }[],
     });
     setFormColors([]);
     setNewFormColor({ colorName: '', colorCode: '#000000', imageUrl: '' });
@@ -128,7 +123,8 @@ const AdminProducts: React.FC = () => {
       toast.error('Veuillez sélectionner une image');
       return;
     }
-    setFormColors([...formColors, { ...newFormColor, file: newFormColorFile }]);
+    setFormColors([...formColors, { ...newFormColor, file: newFormColorFile, sizes: newFormColorSizes }]);
+    setNewFormColorSizes(emptySizes());
     setNewFormColor({ colorName: '', colorCode: '#000000', imageUrl: '' });
     setNewFormColorFile(null);
   };
@@ -198,7 +194,7 @@ const AdminProducts: React.FC = () => {
       setIsUploading(true);
       try {
         // Step 1: Upload all color images
-        const uploadedColors: { colorName: string; colorCode: string; imageUrl: string }[] = [];
+        const uploadedColors: { colorName: string; colorCode: string; imageUrl: string; sizes: { size: number; quantity: number }[] }[] = [];
         
         for (const color of formColors) {
           if (color.file) {
@@ -207,7 +203,8 @@ const AdminProducts: React.FC = () => {
               uploadedColors.push({
                 colorName: color.colorName,
                 colorCode: color.colorCode,
-                imageUrl: uploadResult.data.imageUrl
+                imageUrl: uploadResult.data.imageUrl,
+                sizes: color.sizes.filter((x) => x.quantity > 0),
               });
             } else {
               toast.error(`Erreur lors de l'upload de l'image pour ${color.colorName}`);
@@ -223,10 +220,6 @@ const AdminProducts: React.FC = () => {
           brand: finalBrand,
           price: parseFloat(formData.price),
           isOriginal: formData.isOriginal,
-          sizes: formData.sizes.filter(s => s.quantity > 0).map(s => ({
-            size: s.size,
-            quantity: s.quantity
-          }))
         });
 
         if (!createResponse.data) {
@@ -242,7 +235,8 @@ const AdminProducts: React.FC = () => {
           await shoesApi.addColor(createdShoe.id, {
             colorName: color.colorName,
             colorCode: color.colorCode,
-            imageUrl: color.imageUrl
+            imageUrl: color.imageUrl,
+            sizes: color.sizes,
           });
         }
 
@@ -281,11 +275,16 @@ const AdminProducts: React.FC = () => {
     }
   };
 
-  const updateSizeStock = (size: number, quantity: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      sizes: prev.sizes.map((s) => (s.size === size ? { ...s, quantity: Math.max(0, quantity) } : s)),
-    }));
+  const updateSizeStock = (colorId: number, size: number, quantity: number) => {
+    setFormData((prev) => {
+      const exists = prev.sizes.some((s) => s.colorId === colorId && s.size === size);
+      return {
+        ...prev,
+        sizes: exists
+          ? prev.sizes.map((s) => (s.colorId === colorId && s.size === size ? { ...s, quantity } : s))
+          : [...prev.sizes, { id: 0, colorId, size, quantity }],
+      };
+    });
   };
 
   // Color management functions
@@ -293,6 +292,7 @@ const AdminProducts: React.FC = () => {
     setColorShoe(shoe);
     setNewColor({ colorName: '', colorCode: '#000000', imageUrl: '' });
     setNewColorFile(null);
+    setNewColorSizes(emptySizes());
     setIsColorDialogOpen(true);
   };
 
@@ -320,7 +320,8 @@ const AdminProducts: React.FC = () => {
       const response = await shoesApi.addColor(colorShoe.id, {
         colorName: newColor.colorName,
         colorCode: newColor.colorCode,
-        imageUrl: uploadResult.data.imageUrl
+        imageUrl: uploadResult.data.imageUrl,
+        sizes: newColorSizes.filter((x) => x.quantity > 0),
       });
 
       if (response.data) {
@@ -334,6 +335,8 @@ const AdminProducts: React.FC = () => {
         setColorShoe((prev) => prev ? { ...prev, colors: [...(prev.colors || []), response.data!] } : null);
         setNewColor({ colorName: '', colorCode: '#000000', imageUrl: '' });
         setNewColorFile(null);
+        const refreshed = await shoesApi.getAll();
+        if (refreshed.data) setShoes(refreshed.data);
         toast.success('Couleur ajoutée !');
       } else {
         toast.error(response.error || 'Erreur lors de l\'ajout de la couleur');
@@ -493,26 +496,27 @@ const AdminProducts: React.FC = () => {
                   />
                 </div>
 
-                <div className="space-y-3">
-                  <Label>Stock par taille</Label>
-                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-                    {formData.sizes.map((sizeData) => (
-                      <div key={sizeData.size} className="text-center">
-                        <p className="text-sm font-medium text-muted-foreground mb-1">{sizeData.size}</p>
-                        <Input
-                          type="number"
-                          inputMode="numeric"
-                          min="0"
-                          aria-label={`Stock taille ${sizeData.size}`}
-                          value={sizeData.quantity}
-                          onFocus={(e) => e.target.select()}
-                          onChange={(e) => updateSizeStock(sizeData.size, parseInt(e.target.value) || 0)}
-                          className="text-center px-1 h-12 md:h-10"
+                {editingShoe && (
+                  <div className="space-y-4">
+                    <Label>Stock par couleur et par taille</Label>
+                    {editingShoe.colors.length === 0 && (
+                      <p className="text-sm text-muted-foreground">Ajoutez d'abord une couleur (bouton palette).</p>
+                    )}
+                    {editingShoe.colors.map((color) => (
+                      <div key={color.id} className="rounded-xl border border-border p-3 space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="w-5 h-5 rounded-full border-2 border-border" style={{ backgroundColor: color.colorCode }} />
+                          <span className="font-medium text-foreground">{color.colorName}</span>
+                        </div>
+                        <SizeStockGrid
+                          idPrefix={`stock-${color.id}`}
+                          sizes={formData.sizes.filter((s) => s.colorId === color.id)}
+                          onChange={(size, qty) => updateSizeStock(color.id, size, qty)}
                         />
                       </div>
                     ))}
                   </div>
-                </div>
+                )}
 
                 {/* Couleurs : uniquement à la création (ensuite via le bouton palette) */}
                 {!editingShoe && (
@@ -531,7 +535,7 @@ const AdminProducts: React.FC = () => {
                               className="w-6 h-6 rounded-full border-2 border-border flex-shrink-0"
                               style={{ backgroundColor: color.colorCode }}
                             />
-                            <span className="flex-1 min-w-0 text-sm truncate">{color.colorName}</span>
+                            <span className="flex-1 min-w-0 text-sm truncate">{color.colorName} · {color.sizes.reduce((n, x) => n + x.quantity, 0)} paire(s)</span>
                             <Button
                               type="button"
                               variant="ghost"
@@ -598,6 +602,17 @@ const AdminProducts: React.FC = () => {
                             {newFormColorFile ? newFormColorFile.name : 'Prendre ou choisir une photo'}
                           </span>
                         </label>
+                      </div>
+
+                      <div className="space-y-1">
+                        <Label className="text-xs">Stock par taille pour cette couleur</Label>
+                        <SizeStockGrid
+                          idPrefix="new-color"
+                          sizes={newFormColorSizes}
+                          onChange={(size, qty) =>
+                            setNewFormColorSizes((prev) => prev.map((x) => (x.size === size ? { ...x, quantity: qty } : x)))
+                          }
+                        />
                       </div>
 
                       <Button type="button" variant="secondary" onClick={addFormColor} className="w-full h-12 md:h-10">
@@ -849,6 +864,17 @@ const AdminProducts: React.FC = () => {
                     {newColorFile ? newColorFile.name : 'Prendre ou choisir une photo'}
                   </span>
                 </label>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs">Stock par taille pour cette couleur</Label>
+                <SizeStockGrid
+                  idPrefix="dialog-color"
+                  sizes={newColorSizes}
+                  onChange={(size, qty) =>
+                    setNewColorSizes((prev) => prev.map((x) => (x.size === size ? { ...x, quantity: qty } : x)))
+                  }
+                />
               </div>
             </div>
           </div>

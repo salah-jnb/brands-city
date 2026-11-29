@@ -14,11 +14,11 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = memo(({ shoe }) => {
   const { addItem, isAdmin } = useCart();
   const totalStock = shoe.sizes.reduce((sum, s) => sum + s.quantity, 0);
-  const availableSizes = shoe.sizes.filter((s) => s.quantity > 0);
-  
+
   // Color selection state
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const selectedColor = shoe.colors[selectedColorIndex] || null;
+  const availableSizes = shoe.sizes.filter((s) => s.quantity > 0 && s.colorId === selectedColor?.id);
   const displayImage = selectedColor?.imageUrl || shoe.imageUrl;
 
   const handleQuickAdd = useCallback((e: React.MouseEvent) => {

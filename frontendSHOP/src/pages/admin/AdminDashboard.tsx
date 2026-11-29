@@ -115,7 +115,11 @@ const AdminDashboard: React.FC = () => {
                   <p className="font-medium text-foreground truncate">{shoe.name}</p>
                   <p className="text-sm text-warning">
                     {lowSizes
-                      .map((s) => (s.quantity === 0 ? `${s.size} (épuisée)` : `${s.size} (${s.quantity})`))
+                      .map((s) => {
+                        const colorName = shoe.colors.find((c) => c.id === s.colorId)?.colorName;
+                        const label = colorName ? `${colorName} ${s.size}` : `${s.size}`;
+                        return s.quantity === 0 ? `${label} (épuisée)` : `${label} (${s.quantity})`;
+                      })
                       .join(' · ')}
                   </p>
                 </div>

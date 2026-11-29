@@ -35,7 +35,7 @@ const mapShoe = (row: any): Shoe => ({
   imageUrl: row.image_url ?? undefined,
   sizes: [...(row.shoe_sizes ?? [])]
     .sort((a: any, b: any) => a.size - b.size)
-    .map((s: any) => ({ id: s.id, size: s.size, quantity: s.quantity })),
+    .map((s: any) => ({ id: s.id, colorId: s.color_id, size: s.size, quantity: s.quantity })),
   colors: [...(row.shoe_colors ?? [])]
     .sort((a: any, b: any) => a.id - b.id)
     .map(mapColor),
@@ -249,7 +249,6 @@ export const shoesApi = {
     brand: string;
     price: number;
     isOriginal?: boolean;
-    sizes: { size: number; quantity: number }[];
   }): Promise<ApiResponse<Shoe>> => {
     const { data: shoe, error } = await supabase
       .from('shoes')
@@ -258,15 +257,6 @@ export const shoesApi = {
       .single();
     if (error || !shoe) return fail(error?.message);
 
-    if (input.sizes.length > 0) {
-      const { error: sizesError } = await supabase
-        .from('shoe_sizes')
-        .insert(input.sizes.map((s) => ({ shoe_id: shoe.id, size: s.size, quantity: s.quantity })));
-      if (sizesError) {
-        await supabase.from('shoes').delete().eq('id', shoe.id);
-        return fail(sizesError.message);
-      }
-    }
     return shoesApi.getById(String(shoe.id));
   },
 
@@ -281,13 +271,14 @@ export const shoesApi = {
     if (error) return fail(error.message);
     if (!data) return fail('Modification refusée ou produit introuvable');
 
-    // Stock par taille : mise à jour des tailles existantes
-    if (shoe.sizes && shoe.sizes.length > 0) {
+    // Stock par couleur et par taille
+    const sizeRows = (shoe.sizes ?? []).filter((s) => s.colorId);
+    if (sizeRows.length > 0) {
       const { error: sizesError } = await supabase
         .from('shoe_sizes')
         .upsert(
-          shoe.sizes.map((s) => ({ shoe_id: Number(id), size: s.size, quantity: Math.max(0, s.quantity) })),
-          { onConflict: 'shoe_id,size' }
+          sizeRows.map((s) => ({ shoe_id: Number(id), color_id: s.colorId, size: s.size, quantity: Math.max(0, s.quantity) })),
+          { onConflict: 'color_id,size' }
         );
       if (sizesError) return fail(sizesError.message);
     }
@@ -315,13 +306,28 @@ export const shoesApi = {
     return { data: undefined };
   },
 
-  addColor: async (shoeId: number, input: { colorName: string; colorCode: string; imageUrl: string }): Promise<ApiResponse<ShoeColor>> => {
+  addColor: async (
+    shoeId: number,
+    input: { colorName: string; colorCode: string; imageUrl: string; sizes?: { size: number; quantity: number }[] }
+  ): Promise<ApiResponse<ShoeColor>> => {
     const { data, error } = await supabase
       .from('shoe_colors')
       .insert({ shoe_id: shoeId, color_name: input.colorName, color_code: input.colorCode, image_url: input.imageUrl })
       .select()
       .single();
     if (error || !data) return fail(error?.message);
+
+    // Tailles et stock propres à cette couleur
+    const sizes = input.sizes ?? [];
+    if (sizes.length > 0) {
+      const { error: sizesError } = await supabase
+        .from('shoe_sizes')
+        .insert(sizes.map((s) => ({ shoe_id: shoeId, color_id: data.id, size: s.size, quantity: Math.max(0, s.quantity) })));
+      if (sizesError) {
+        await supabase.from('shoe_colors').delete().eq('id', data.id);
+        return fail(sizesError.message);
+      }
+    }
 
     // Si le modèle n'a pas encore d'image principale, on utilise celle de cette couleur
     await supabase.from('shoes').update({ image_url: input.imageUrl }).eq('id', shoeId).is('image_url', null);

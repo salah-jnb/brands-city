@@ -70,7 +70,9 @@ const ProductDetail: React.FC = () => {
     );
   }
 
-  const selectedSizeStock = shoe.sizes.find((s) => s.size === selectedSize)?.quantity || 0;
+  // Chaque couleur a ses propres tailles et son propre stock
+  const colorSizes = shoe.sizes.filter((s) => s.colorId === selectedColorId);
+  const selectedSizeStock = colorSizes.find((s) => s.size === selectedSize)?.quantity || 0;
   const isOutOfStock = selectedSize !== null && selectedSizeStock === 0;
   const selectedColor = shoe.colors.find(c => c.id === selectedColorId);
   const displayImage = selectedColor?.imageUrl || shoe.imageUrl;
@@ -142,7 +144,11 @@ const ProductDetail: React.FC = () => {
                     {shoe.colors.map((color) => (
                       <button
                         key={color.id}
-                        onClick={() => setSelectedColorId(color.id)}
+                        onClick={() => {
+                          setSelectedColorId(color.id);
+                          setSelectedSize(null);
+                          setQuantity(1);
+                        }}
                         className={`w-10 h-10 rounded-full border-3 transition-all ${selectedColorId === color.id ? 'ring-2 ring-primary ring-offset-2 ring-offset-background scale-110' : 'hover:scale-105'}`}
                         style={{ backgroundColor: color.colorCode, borderColor: color.colorCode === '#FFFFFF' ? '#e5e7eb' : 'transparent' }}
                         title={color.colorName}
@@ -158,7 +164,7 @@ const ProductDetail: React.FC = () => {
                   Sélectionnez votre taille
                 </h3>
                 <div className="grid grid-cols-5 sm:grid-cols-7 gap-2">
-                  {shoe.sizes.map((sizeData) => (
+                  {colorSizes.map((sizeData) => (
                     <button
                       key={sizeData.size}
                       onClick={() => {

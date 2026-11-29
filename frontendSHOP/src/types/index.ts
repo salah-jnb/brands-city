@@ -1,6 +1,7 @@
 // Shoe types
 export interface ShoeSize {
   id: number;
+  colorId?: number | null;
   size: number;
   quantity: number;
 }
