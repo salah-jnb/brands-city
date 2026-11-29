@@ -31,6 +31,7 @@ const mapShoe = (row: any): Shoe => ({
   name: row.name,
   brand: row.brand,
   price: Number(row.price),
+  isOriginal: !!row.is_original,
   imageUrl: row.image_url ?? undefined,
   sizes: [...(row.shoe_sizes ?? [])]
     .sort((a: any, b: any) => a.size - b.size)
@@ -243,11 +244,12 @@ export const shoesApi = {
     name: string;
     brand: string;
     price: number;
+    isOriginal?: boolean;
     sizes: { size: number; quantity: number }[];
   }): Promise<ApiResponse<Shoe>> => {
     const { data: shoe, error } = await supabase
       .from('shoes')
-      .insert({ name: input.name, brand: input.brand, price: input.price })
+      .insert({ name: input.name, brand: input.brand, price: input.price, is_original: !!input.isOriginal })
       .select('id')
       .single();
     if (error || !shoe) return fail(error?.message);
@@ -269,6 +271,7 @@ export const shoesApi = {
     if (shoe.name !== undefined) patch.name = shoe.name;
     if (shoe.brand !== undefined) patch.brand = shoe.brand;
     if (shoe.price !== undefined) patch.price = shoe.price;
+    if (shoe.isOriginal !== undefined) patch.is_original = shoe.isOriginal;
 
     const { data, error } = await supabase.from('shoes').update(patch).eq('id', id).select('id').maybeSingle();
     if (error) return fail(error.message);

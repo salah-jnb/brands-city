@@ -17,6 +17,7 @@ export interface Shoe {
   name: string;
   brand: string;
   price: number;
+  isOriginal?: boolean;
   imageUrl?: string;
   sizes: ShoeSize[];
   colors: ShoeColor[];

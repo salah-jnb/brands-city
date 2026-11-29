@@ -3,6 +3,8 @@ import { Plus, Pencil, Trash2, Search, X, Palette, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import OriginalBadge from '@/components/OriginalBadge';
 import {
   Dialog,
   DialogContent,
@@ -73,6 +75,7 @@ const AdminProducts: React.FC = () => {
     name: '',
     brand: '',
     price: '',
+    isOriginal: false,
     imageUrl: '',
     sizes: [
       { id: 0, size: 39, quantity: 0 },
@@ -96,6 +99,7 @@ const AdminProducts: React.FC = () => {
       name: '',
       brand: '',
       price: '',
+      isOriginal: false,
       imageUrl: '',
       sizes: [
         { id: 0, size: 39, quantity: 0 },
@@ -144,6 +148,7 @@ const AdminProducts: React.FC = () => {
       name: shoe.name,
       brand: shoe.brand,
       price: shoe.price.toString(),
+      isOriginal: !!shoe.isOriginal,
       imageUrl: shoe.imageUrl || '',
       sizes: shoe.sizes,
     });
@@ -173,6 +178,7 @@ const AdminProducts: React.FC = () => {
         name: formData.name,
         brand: finalBrand,
         price: parseFloat(formData.price),
+        isOriginal: formData.isOriginal,
         sizes: formData.sizes,
       });
       setIsUploading(false);
@@ -216,6 +222,7 @@ const AdminProducts: React.FC = () => {
           name: formData.name,
           brand: finalBrand,
           price: parseFloat(formData.price),
+          isOriginal: formData.isOriginal,
           sizes: formData.sizes.filter(s => s.quantity > 0).map(s => ({
             size: s.size,
             quantity: s.quantity
@@ -474,6 +481,18 @@ const AdminProducts: React.FC = () => {
                   />
                 </div>
 
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                  <div className="min-w-0">
+                    <Label htmlFor="isOriginal" className="text-base">Chaussure originale</Label>
+                    <p className="text-sm text-muted-foreground">Affiche le badge « Original » sur le site.</p>
+                  </div>
+                  <Switch
+                    id="isOriginal"
+                    checked={formData.isOriginal}
+                    onCheckedChange={(v) => setFormData({ ...formData, isOriginal: v })}
+                  />
+                </div>
+
                 <div className="space-y-3">
                   <Label>Stock par taille</Label>
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -645,6 +664,7 @@ const AdminProducts: React.FC = () => {
                     <img src={thumbOf(shoe)} alt={shoe.name} className="w-20 h-20 rounded-lg object-cover flex-shrink-0 bg-secondary/30" />
                     <div className="flex-1 min-w-0 space-y-1.5">
                       <p className="font-semibold text-foreground leading-tight">{shoe.name}</p>
+                      {shoe.isOriginal && <OriginalBadge size="sm" />}
                       <p className="text-sm text-muted-foreground">
                         {shoe.brand} · <span className="text-foreground font-medium">{shoe.price.toFixed(2)} DT</span>
                       </p>
@@ -702,6 +722,7 @@ const AdminProducts: React.FC = () => {
                           <div className="flex items-center gap-3">
                             <img src={thumbOf(shoe)} alt={shoe.name} className="w-12 h-12 rounded-lg object-cover" />
                             <span className="font-medium text-foreground">{shoe.name}</span>
+                            {shoe.isOriginal && <OriginalBadge size="sm" />}
                           </div>
                         </td>
                         <td className="p-4 text-muted-foreground">{shoe.brand}</td>

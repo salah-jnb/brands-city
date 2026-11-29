@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import OriginalBadge from '@/components/OriginalBadge';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, Minus, Plus, Package, Truck } from 'lucide-react';
 import Navbar from '@/components/Navbar';
@@ -106,7 +107,8 @@ const ProductDetail: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
             {/* Image Section */}
-            <div className="aspect-square rounded-2xl overflow-hidden bg-card border border-border flex items-center justify-center p-6">
+            <div className="relative aspect-square rounded-2xl overflow-hidden bg-card border border-border flex items-center justify-center p-6">
+              {shoe.isOriginal && <OriginalBadge className="absolute top-4 left-4 z-10" />}
               <img
                 src={getImageUrl(displayImage)}
                 alt={shoe.name}
@@ -121,6 +123,7 @@ const ProductDetail: React.FC = () => {
                 <p className="text-primary font-medium uppercase tracking-wider mb-2">
                   {shoe.brand}
                 </p>
+                {shoe.isOriginal && <OriginalBadge className="mb-3" />}
                 <h1 className="font-display text-4xl md:text-5xl text-foreground">
                   {shoe.name}
                 </h1>

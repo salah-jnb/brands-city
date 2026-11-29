@@ -4,6 +4,7 @@ import { Shoe } from '@/types';
 import { ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
+import OriginalBadge from '@/components/OriginalBadge';
 import { getImageUrl } from '@/services/api';
 
 interface ProductCardProps {
@@ -55,6 +56,12 @@ const ProductCard: React.FC<ProductCardProps> = memo(({ shoe }) => {
               <span className="badge-stock badge-stock-low">Stock limité</span>
             ) : null}
           </div>
+
+          {shoe.isOriginal && (
+            <div className="absolute top-3 right-3">
+              <OriginalBadge size="sm" />
+            </div>
+          )}
 
           {/* Quick Add Button - Hidden for admin */}
           {totalStock > 0 && !isAdmin && selectedColor && (
