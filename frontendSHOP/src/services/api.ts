@@ -53,6 +53,10 @@ const mapOrder = (row: any): Order => ({
   orderDate: row.order_date,
   status: row.status as OrderStatus,
   totalAmount: Number(row.total_amount),
+  customerName: row.customer_name ?? undefined,
+  customerPhone: row.customer_phone ?? undefined,
+  customerAddress: row.customer_address ?? undefined,
+  customerNote: row.customer_note ?? undefined,
   items: (row.order_items ?? []).map((i: any) => ({
     shoeId: i.shoe_id,
     shoeName: i.shoes?.name ?? '',
@@ -381,6 +385,25 @@ export const ordersApi = {
     const { data: orderId, error } = await supabase.rpc('create_order');
     if (error) return fail(error.message);
     return ordersApi.getById(String(orderId));
+  },
+
+  // Commande sans compte : le formulaire de livraison + le panier local suffisent
+  createGuest: async (input: {
+    name: string;
+    phone: string;
+    address: string;
+    note?: string;
+    items: { shoeId: number; colorId: number; size: number; quantity: number }[];
+  }): Promise<ApiResponse<number>> => {
+    const { data, error } = await supabase.rpc('create_guest_order', {
+      p_name: input.name,
+      p_phone: input.phone,
+      p_address: input.address,
+      p_note: input.note ?? '',
+      p_items: input.items,
+    });
+    if (error) return fail(error.message);
+    return { data: data as number };
   },
 
   updateStatus: async (id: string, status: OrderStatus): Promise<ApiResponse<Order>> => {

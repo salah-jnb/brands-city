@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Eye, ChevronDown } from 'lucide-react';
+import { Search, Eye, ChevronDown, Phone, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -45,7 +45,11 @@ const AdminOrders: React.FC = () => {
   }, []);
 
   const filteredOrders = orders.filter((order) => {
-    const matchesSearch = order.id.toString().includes(searchQuery.trim().replace('#', ''));
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      order.id.toString().includes(q.replace('#', '')) ||
+      (order.customerName ?? '').toLowerCase().includes(q) ||
+      (order.customerPhone ?? '').includes(q);
     const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -158,7 +162,16 @@ const AdminOrders: React.FC = () => {
                   </div>
                   <p className="font-bold text-foreground text-lg">{order.totalAmount.toFixed(2)} DT</p>
                 </div>
-                <p className="text-sm text-muted-foreground mt-2">{countItems(order)} article(s)</p>
+                {order.customerName && (
+                  <p className="font-medium text-foreground mt-2">{order.customerName}</p>
+                )}
+                {order.customerPhone && (
+                  <a href={`tel:${order.customerPhone}`} className="inline-flex items-center gap-1.5 text-primary text-sm mt-0.5">
+                    <Phone className="h-3.5 w-3.5" />
+                    {order.customerPhone}
+                  </a>
+                )}
+                <p className="text-sm text-muted-foreground mt-1">{countItems(order)} article(s)</p>
                 <div className="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-border">
                   {statusMenu(order, 'lg')}
                   <Button variant="outline" className="h-11 gap-2" onClick={() => setSelectedOrder(order)}>
@@ -176,7 +189,7 @@ const AdminOrders: React.FC = () => {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border bg-secondary/30">
-                    {['Commande', 'Date', 'Articles', 'Total', 'Statut'].map((h) => (
+                    {['Commande', 'Date', 'Client', 'Articles', 'Total', 'Statut'].map((h) => (
                       <th key={h} className="text-left p-4 text-muted-foreground font-medium text-sm">
                         {h}
                       </th>
@@ -190,6 +203,10 @@ const AdminOrders: React.FC = () => {
                       <td className="p-4 font-medium text-foreground">#{order.id}</td>
                       <td className="p-4 text-muted-foreground">
                         {new Date(order.orderDate).toLocaleDateString('fr-FR')}
+                      </td>
+                      <td className="p-4 text-foreground">
+                        {order.customerName ?? '—'}
+                        {order.customerPhone && <div className="text-xs text-muted-foreground">{order.customerPhone}</div>}
                       </td>
                       <td className="p-4 text-muted-foreground">{countItems(order)} article(s)</td>
                       <td className="p-4 font-medium text-foreground">{order.totalAmount.toFixed(2)} DT</td>
@@ -235,6 +252,28 @@ const AdminOrders: React.FC = () => {
                     })}
                   </span>
                 </div>
+
+                {selectedOrder.customerName && (
+                  <div className="border-t border-border pt-4 space-y-2">
+                    <h4 className="font-medium text-foreground">Client</h4>
+                    <p className="text-foreground">{selectedOrder.customerName}</p>
+                    {selectedOrder.customerPhone && (
+                      <a href={`tel:${selectedOrder.customerPhone}`} className="flex items-center gap-2 text-primary h-9">
+                        <Phone className="h-4 w-4" />
+                        {selectedOrder.customerPhone}
+                      </a>
+                    )}
+                    {selectedOrder.customerAddress && (
+                      <p className="flex items-start gap-2 text-foreground">
+                        <MapPin className="h-4 w-4 mt-1 flex-shrink-0 text-muted-foreground" />
+                        {selectedOrder.customerAddress}
+                      </p>
+                    )}
+                    {selectedOrder.customerNote && (
+                      <p className="text-sm text-muted-foreground italic">« {selectedOrder.customerNote} »</p>
+                    )}
+                  </div>
+                )}
 
                 <div className="border-t border-border pt-4">
                   <h4 className="font-medium text-foreground mb-4">Articles</h4>

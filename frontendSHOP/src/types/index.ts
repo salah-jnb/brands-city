@@ -71,6 +71,10 @@ export interface Order {
   status: OrderStatus;
   totalAmount: number;
   items: OrderItem[];
+  customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerNote?: string;
 }
 
 // User types
