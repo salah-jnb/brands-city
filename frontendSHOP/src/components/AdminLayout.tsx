@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Package, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/logo.jpeg';
+import Login from '@/pages/Login';
 import { attachAdminManifest, registerAdminServiceWorker } from '@/lib/pwa';
 
 const adminNavItems = [
@@ -14,14 +15,7 @@ const adminNavItems = [
 
 const AdminLayout: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { isAdmin, isAuthenticated, isLoading } = useAuth();
-
-  useEffect(() => {
-    if (!isLoading && (!isAuthenticated || !isAdmin)) {
-      navigate('/login');
-    }
-  }, [isAuthenticated, isAdmin, isLoading, navigate]);
 
   // PWA : le manifeste et le service worker ne concernent que l'espace admin
   useEffect(() => {
@@ -31,8 +25,10 @@ const AdminLayout: React.FC = () => {
     return detach;
   }, [isAdmin]);
 
+  if (isLoading) return null;
+  // Pas connecté (ou pas admin) : le formulaire de connexion s'affiche directement sur /admin
   if (!isAdmin) {
-    return null;
+    return <Login embedded notAdmin={isAuthenticated} />;
   }
 
   const isActive = (path: string, exact = false) =>

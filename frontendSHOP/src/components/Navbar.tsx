@@ -139,13 +139,7 @@ const Navbar: React.FC<NavbarProps> = ({ onSearch }) => {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
-              <Link to="/login">
-                <Button variant="default" className="btn-glow">
-                  Connexion
-                </Button>
-              </Link>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile Menu Button */}
@@ -237,15 +231,7 @@ const Navbar: React.FC<NavbarProps> = ({ onSearch }) => {
                     Déconnexion
                   </button>
                 </>
-              ) : (
-                <Link
-                  to="/login"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block"
-                >
-                  <Button className="w-full btn-glow">Connexion</Button>
-                </Link>
-              )}
+              ) : null}
             </div>
           </div>
         )}

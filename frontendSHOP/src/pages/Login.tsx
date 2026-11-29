@@ -8,7 +8,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import logo from '@/assets/logo.jpeg';
 
-const Login: React.FC = () => {
+interface LoginProps {
+  // Affiché directement sur /admin : pas de redirection, la page admin se charge toute seule
+  embedded?: boolean;
+  notAdmin?: boolean;
+}
+
+const Login: React.FC<LoginProps> = ({ embedded = false, notAdmin = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isLoading } = useAuth();
@@ -32,7 +38,7 @@ const Login: React.FC = () => {
 
     if (result.success) {
       toast.success('Connexion réussie !');
-      navigate(from, { replace: true });
+      if (!embedded) navigate(from, { replace: true });
     } else {
       setError(result.error || 'Erreur de connexion');
       toast.error(result.error || 'Erreur de connexion');
@@ -55,10 +61,13 @@ const Login: React.FC = () => {
             <div className="text-center mb-8">
               <h1 className="font-display text-3xl text-foreground">Connexion</h1>
               <p className="text-muted-foreground mt-2">
-                Connectez-vous à votre compte Brands City
+                Espace administrateur Brands City
               </p>
             </div>
 
+            {notAdmin && (
+              <p className="mb-4 text-sm text-destructive">Ce compte n'a pas accès à l'administration. Connectez-vous avec un compte administrateur.</p>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
                 <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
@@ -109,12 +118,6 @@ const Login: React.FC = () => {
               </Button>
             </form>
 
-            <p className="text-center text-muted-foreground text-sm mt-6">
-              Pas encore de compte ?{' '}
-              <Link to="/register" className="text-primary hover:underline">
-                Créer un compte
-              </Link>
-            </p>
           </div>
         </div>
       </main>
