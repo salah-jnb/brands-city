@@ -104,12 +104,11 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
   const custom = useSite().hero;
   const slides = useMemo(() => {
     // Diapositives saisies dans /admin/contenu ; sinon diapositives automatiques
-    if (custom.length) return custom.map((h) => ({ ...h, img: h.image, product: false }));
-    const promo = shoes.find((s) => discountPct(s) > 0);
+    if (custom.length) return custom.map((h) => ({ ...h, img: h.image }));
+    const promo = shoes.some((s) => discountPct(s) > 0);
     return [
       {
         img: IMG.hero,
-        product: false,
         kicker: "Nouvelle collection",
         title: "Marche\navec style",
         ctaLabel: "Acheter maintenant",
@@ -117,8 +116,8 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
       },
       promo
         ? {
-            img: promo.image_url,
-            product: true,
+            // Photo du magasin plutôt que la photo produit (détourée, rendu pauvre en plein écran)
+            img: IMG.store1,
             kicker: `Jusqu'à -${Math.max(...shoes.map(discountPct))} %`,
             title: "Les promos\nsont là",
             ctaLabel: "Voir les promos",
@@ -126,7 +125,6 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
           }
         : {
             img: IMG.store2,
-            product: false,
             kicker: "100 % original",
             title: "Les vraies\npaires",
             ctaLabel: "Découvrir",
@@ -160,8 +158,7 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
             alt=""
             fetchPriority={k === 0 ? "high" : "auto"}
             className={cn(
-              "h-full w-full",
-              s.product ? "object-contain p-16 md:p-24 bg-surface" : "object-cover",
+              "h-full w-full object-cover",
               k === i && "animate-[heroZoom_7s_ease-out_both]",
             )}
           />
