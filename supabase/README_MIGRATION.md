@@ -18,7 +18,7 @@ select count(*) from public.shoes;          -- 5
 
 ## 3. Images
 **Storage > bucket `shoes`** : créez le dossier `images` et envoyez-y les fichiers de
-`backendSHOP/backendSHOP/wwwroot/images/` :
+`backendSHOP/backendSHOP/wwwroot/images/` (ancien backend, supprimé le 11/12/2026 : à récupérer dans l'historique Git) :
 `product-2.png`, `product-4.png`, `noir_20260210_192937.jpeg`, `blanc_20260210_192937.jpeg`, `nampr.jpeg`.
 
 Les chemins en base (`/images/xxx`) sont conservés : le frontend les résout vers le bucket.
@@ -28,14 +28,13 @@ Les images `product-1.png`, `product-6.png` et `product-.png` n'existaient déj�
 ## 4. Frontend
 ```
 cd frontendSHOP
-copy .env.example .env      # puis renseignez URL + clé anon (Project Settings > API)
-npm run dev
+npm install
+npm run dev                 # URL + clé publique Supabase par défaut dans src/lib/supabase.ts
 ```
 Connexion admin : `admin@shoeshop.com` / `Admin123!` (mot de passe d'origine).
 
 ## 5. Ensuite
-Le dossier `backendSHOP` n'est plus utilisé : vous pouvez l'arrêter et le supprimer
-une fois la migration validée. Déploiement du frontend : Vercel / Netlify / Cloudflare Pages
+L'ancien backend .NET (`backendSHOP`) a été supprimé le 11/12/2026. Déploiement du frontend : Vercel / Netlify / Cloudflare Pages
 (ajoutez les 2 variables `VITE_SUPABASE_*` dans leurs réglages).
 
 ## 6. Application installable + notifications de commandes (PWA)
