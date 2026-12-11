@@ -259,12 +259,12 @@ function Overview() {
                     search={{ id: o.id }}
                     className="flex items-center gap-3 py-3 hover:bg-secondary/50"
                   >
-                    <span className="w-14 text-sm font-semibold tabular-nums text-muted-foreground">
+                    <span className="w-12 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground sm:w-14">
                       #{o.id}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{o.name}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="truncate text-xs text-muted-foreground">
                         {new Date(o.date).toLocaleString("fr-FR", {
                           dateStyle: "short",
                           timeStyle: "short",
@@ -272,10 +272,13 @@ function Overview() {
                         · {o.items.reduce((a, i) => a + i.quantity, 0)} article(s)
                       </p>
                     </div>
-                    <StatusBadge status={o.status} />
-                    <span className="w-24 text-right text-sm font-semibold tabular-nums">
-                      {formatDT(o.total)}
-                    </span>
+                    {/* Mobile : montant au-dessus du statut ; écran large : côte à côte */}
+                    <div className="flex shrink-0 flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <StatusBadge status={o.status} />
+                      <span className="text-right text-sm font-semibold tabular-nums sm:w-24">
+                        {formatDT(o.total)}
+                      </span>
+                    </div>
                   </Link>
                 </li>
               ))}

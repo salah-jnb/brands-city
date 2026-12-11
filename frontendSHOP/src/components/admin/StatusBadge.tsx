@@ -29,7 +29,10 @@ export function Card({
   action?: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-xl border border-border bg-background p-4 md:p-5", className)}>
+    // min-w-0 : dans une grille, la carte ne doit jamais s'élargir au-delà de l'écran (mobile)
+    <section
+      className={cn("min-w-0 rounded-xl border border-border bg-background p-4 md:p-5", className)}
+    >
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {action}

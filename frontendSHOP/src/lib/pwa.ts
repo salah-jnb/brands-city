@@ -5,24 +5,9 @@ export const VAPID_PUBLIC_KEY =
   (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ||
   "BANaHPqGj_bkCLTTjTaEIi-dnD-6ry0SICqSiZuR1OiVGqL-iVgngZrK_VCItv3AkagIq-J__T1W76YhXNX7Az0";
 
-const MANIFEST_HREF = "/manifest-admin.webmanifest";
+// Le manifeste est déclaré dans le head de la route /admin (src/routes/admin.tsx).
 const SW_URL = "/sw.js";
 const SW_SCOPE = "/admin";
-
-// Le manifeste n'est ajouté que dans /admin : le site client n'est pas proposé à l'installation.
-export function attachAdminManifest(): () => void {
-  let link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-  const created = !link;
-  if (!link) {
-    link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = MANIFEST_HREF;
-    document.head.appendChild(link);
-  }
-  return () => {
-    if (created) link?.remove();
-  };
-}
 
 export async function registerAdminServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;

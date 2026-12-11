@@ -22,13 +22,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fetchOrders, ordersQueryKey, signIn, signOut, useAdminAuth } from "@/lib/admin-api";
-import { attachAdminManifest, registerAdminServiceWorker } from "@/lib/pwa";
+import { InstallBanner } from "@/components/admin/InstallBanner";
+import { registerAdminServiceWorker } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
-    meta: [{ title: "Admin — Brands City" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [
+      { title: "Admin — Brands City" },
+      { name: "robots", content: "noindex, nofollow" },
+      // Application installée (PWA) : plein écran sur Android et iPhone
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "BC Admin" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+    ],
+    // Manifeste uniquement dans /admin : le site client n'est pas proposé à l'installation
+    links: [{ rel: "manifest", href: "/manifest-admin.webmanifest" }],
   }),
   component: AdminLayout,
 });
@@ -47,9 +58,7 @@ const NAV = [
 function AdminLayout() {
   const auth = useAdminAuth();
   useEffect(() => {
-    const detach = attachAdminManifest();
     registerAdminServiceWorker();
-    return detach;
   }, []);
 
   if (auth.state === "loading") {
@@ -285,6 +294,7 @@ function Shell({ email }: { email: string }) {
           </button>
         </header>
         <main className="mx-auto max-w-7xl p-4 md:p-8">
+          {active("/admin", true) && <InstallBanner />}
           <Outlet />
         </main>
       </div>
