@@ -82,7 +82,7 @@ self.addEventListener('push', (event) => {
     tag: data.tag || 'order',
     renotify: true,
     vibrate: [200, 100, 200],
-    data: { url: data.url || '/admin/orders' },
+    data: { url: data.url || '/admin/commandes' },
   };
   // userVisibleOnly : une notification doit TOUJOURS être affichée
   event.waitUntil(self.registration.showNotification(title, options));
@@ -90,7 +90,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || '/admin/orders', self.location.origin).href;
+  const target = new URL((event.notification.data && event.notification.data.url) || '/admin/commandes', self.location.origin).href;
 
   event.waitUntil(
     (async () => {

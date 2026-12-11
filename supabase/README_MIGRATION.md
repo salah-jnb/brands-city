@@ -55,7 +55,7 @@ on conflict (key) do update set value = excluded.value;
 | `WEBHOOK_SECRET` | secret (même fichier, identique à `notify_secret` en base) |
 
 Ces deux valeurs sont secrètes : ne jamais les mettre dans le code ni dans git.
-La clé publique VAPID est dans le code (`src/lib/pwa.ts`, `api/notify-order.js`) : elle est publique.
+La clé publique VAPID est dans le code (`src/lib/pwa.ts`, `src/routes/api/notify-order.ts`) : elle est publique.
 
 **Sur le téléphone du client** (ouvrir `/admin` connecté en admin, onglet Dashboard) :
 - **Android / Chrome** : « Installer l'application », puis « Activer les notifications ».
