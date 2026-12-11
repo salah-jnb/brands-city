@@ -63,7 +63,7 @@ function Index() {
         </Section>
       )}
       <Store />
-      <Social shoes={newest} />
+      <Social />
     </>
   );
 }
@@ -508,9 +508,7 @@ function Store() {
 }
 
 /* ---------------- Réseaux ---------------- */
-function Social({ shoes }: { shoes: Shoe[] }) {
-  const SHOP = useShop();
-  const imgs = [IMG.store2, ...shoes.slice(0, 5).map((s) => s.image_url)].slice(0, 6);
+function Social() {
   return (
     <section className="border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-14 text-center md:px-8 md:py-20">
@@ -520,26 +518,6 @@ function Social({ shoes }: { shoes: Shoe[] }) {
         </p>
         <div className="mt-6 flex justify-center">
           <SocialIcons />
-        </div>
-        <div className="mt-10 grid grid-cols-3 gap-2 md:grid-cols-6">
-          {imgs.map((src, k) => (
-            <a
-              key={k}
-              href={SHOP.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="group relative aspect-square overflow-hidden rounded-md bg-surface"
-              aria-label="Voir sur Instagram"
-            >
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-              />
-              <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/30" />
-            </a>
-          ))}
         </div>
       </div>
     </section>
