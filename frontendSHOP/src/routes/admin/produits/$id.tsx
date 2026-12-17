@@ -156,7 +156,7 @@ function InfoForm({ shoe, extended }: { shoe: Shoe | null; extended: boolean }) 
     description: shoe?.description ?? "",
     category: shoe?.category ?? "",
     gender: shoe?.gender ?? "",
-    is_original: shoe?.is_original ?? true,
+    is_original: shoe?.is_original ?? false,
     is_new: shoe?.is_new ?? !shoe,
     is_featured: shoe?.is_featured ?? false,
   });
