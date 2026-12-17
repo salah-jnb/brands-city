@@ -11,7 +11,7 @@ export const Route = createFileRoute("/boutique/{-$categorie}")({
   head: ({ params }) => {
     const c = CATEGORIES.find((x) => x.slug === params.categorie);
     const t = `${c ? c.label : "Boutique"} — Brands City`;
-    const d = "Sneakers originales livrées partout en Tunisie, paiement à la livraison.";
+    const d = "Sneakers livrées partout en Tunisie, paiement à la livraison.";
     return {
       meta: [
         { title: t },

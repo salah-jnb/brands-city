@@ -543,7 +543,7 @@ function printSlip(o: Order) {
     th,td{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left;vertical-align:top}th{font-size:10px;text-transform:uppercase}
     .total{font-size:18px;font-weight:800;text-align:right;margin-top:12px}small{color:#666}
   </style></head><body>
-    <div class="row"><div><h1>BRANDS CITY</h1><small>Sneakers originales · 24 123 875</small></div>
+    <div class="row"><div><h1>BRANDS CITY</h1><small>Sneakers · 24 123 875</small></div>
     <div style="text-align:right"><b>Bon de livraison #${o.id}</b><br><small>${esc(fmtDate(o.date))}</small></div></div>
     <div class="box"><b>${esc(o.name)}</b><br>${esc(o.phone)}<br>${esc(o.address)}${o.note ? `<br><i>${esc(o.note)}</i>` : ""}</div>
     <table><thead><tr><th>Article</th><th>Taille</th><th>Qté</th><th style="text-align:right">Prix</th></tr></thead><tbody>${rows}</tbody></table>

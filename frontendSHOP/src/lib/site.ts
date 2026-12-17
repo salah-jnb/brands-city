@@ -61,8 +61,8 @@ export const DEFAULT_SITE: SiteContent = {
   campaign: {
     enabled: true,
     kicker: "Brands City",
-    title: "100 %\noriginal.",
-    text: "Chaque paire est authentique et livrée dans sa boîte d'origine. Tu vérifies, tu essaies, puis tu paies au livreur.",
+    title: "Les vraies\npaires.",
+    text: "Repère le badge Original sur les modèles authentiques. Tu vérifies, tu essaies, puis tu paies au livreur.",
     ctaLabel: "Explorer la boutique",
     ctaLink: "/boutique",
     image: "",

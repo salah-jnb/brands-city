@@ -42,7 +42,7 @@ export const Route = createFileRoute("/produit/$id")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Produit — Brands City" }] };
     const t = `${loaderData.title} — Brands City`;
-    const d = `${loaderData.title} à ${formatDT(loaderData.price)}. 100 % original, livraison partout en Tunisie, paiement à la livraison.`;
+    const d = `${loaderData.title} à ${formatDT(loaderData.price)}. Livraison partout en Tunisie, paiement à la livraison.`;
     return {
       meta: [
         { title: t },

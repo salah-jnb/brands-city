@@ -16,11 +16,11 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(shoesQuery()),
   head: () => ({
     meta: [
-      { title: "Brands City — Sneakers 100 % originales en Tunisie" },
+      { title: "Brands City — Sneakers en Tunisie" },
       {
         name: "description",
         content:
-          "Nike, Adidas, New Balance… Sneakers originales livrées partout en Tunisie en 24–72h. Paiement à la livraison.",
+          "Nike, Adidas, New Balance… Sneakers livrées partout en Tunisie en 24–72h. Paiement à la livraison.",
       },
       { property: "og:title", content: "Brands City — Sneakers originales en Tunisie" },
       {
@@ -125,7 +125,7 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
           }
         : {
             img: IMG.store2,
-            kicker: "100 % original",
+            kicker: "Brands City",
             title: "Les vraies\npaires",
             ctaLabel: "Découvrir",
             ctaLink: "/boutique",
@@ -226,7 +226,7 @@ function Reassurance() {
   const items = [
     { Icon: Wallet, t: "Paiement à la livraison", d: "Tu paies en recevant ta paire" },
     { Icon: Truck, t: "Livraison 24–72h", d: "Partout en Tunisie" },
-    { Icon: BadgeCheck, t: "100 % original", d: "Authenticité garantie" },
+    { Icon: BadgeCheck, t: "Modèles originaux", d: "Repère le badge Original" },
     { Icon: RefreshCcw, t: "Échange facile", d: "Sous 7 jours" },
   ];
   return (

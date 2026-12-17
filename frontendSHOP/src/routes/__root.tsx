@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Brands City — Sneakers originales en Tunisie" },
       {
         name: "description",
-        content: "Sneakers 100 % originales livrées partout en Tunisie. Paiement à la livraison.",
+        content: "Sneakers livrées partout en Tunisie. Paiement à la livraison.",
       },
       { name: "theme-color", content: "#0a0a0a" },
       { property: "og:site_name", content: "Brands City" },

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/marque/$brand")({
   },
   head: ({ loaderData }) => {
     const t = `${loaderData?.brand ?? "Marque"} — Brands City`;
-    const d = `Toutes les sneakers ${loaderData?.brand ?? ""} originales chez Brands City, livrées en Tunisie.`;
+    const d = `Toutes les sneakers ${loaderData?.brand ?? ""} chez Brands City, livrées en Tunisie.`;
     return {
       meta: [
         { title: t },
@@ -41,7 +41,7 @@ function Page() {
   return (
     <Catalog
       title={brand}
-      subtitle="100 % original, garanti."
+      subtitle="Toute la sélection."
       search={search}
       fixed={{ brand }}
       setSearch={(p) =>

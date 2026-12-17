@@ -15,7 +15,7 @@ export function Footer() {
             BRANDS<span className="text-accent">.</span>CITY
           </p>
           <p className="mt-3 max-w-sm text-sm opacity-70">
-            Les sneakers que tu veux, 100 % originales, livrées partout en Tunisie. Tu paies à la
+            Les sneakers que tu veux, livrées partout en Tunisie. Tu paies à la
             livraison.
           </p>
           <a
