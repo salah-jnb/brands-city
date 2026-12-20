@@ -2,7 +2,6 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
-  BadgeCheck,
   ChevronLeft,
   ChevronRight,
   Heart,
@@ -291,11 +290,6 @@ function ProductPage() {
               <PromoCountdown endsAt={shoe.promo_ends_at} long className="text-sm" />
             </div>
           )}
-          {shoe.is_original && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-success">
-              <BadgeCheck className="h-4 w-4" /> Produit 100 % original
-            </p>
-          )}
 
           {/* Couleurs */}
           {shoe.colors.length > 0 && (
@@ -446,7 +440,7 @@ function ProductPage() {
               <AccordionTrigger className="font-bold">Description</AccordionTrigger>
               <AccordionContent className="leading-relaxed text-muted-foreground">
                 {shoe.description ||
-                  `${shoe.brand} ${shoe.name}${shoe.is_original ? ", 100 % original," : ""} livrée dans sa boîte d'origine. Une paire pensée pour le quotidien, confortable et facile à porter.`}
+                  `${shoe.brand} ${shoe.name} livrée dans sa boîte d'origine. Une paire pensée pour le quotidien, confortable et facile à porter.`}
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="livraison">
