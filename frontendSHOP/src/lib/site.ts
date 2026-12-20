@@ -54,7 +54,6 @@ export const DEFAULT_SITE: SiteContent = {
   announcement: [
     "Paiement à la livraison partout en Tunisie",
     "Livraison 24–72h",
-    "Produits 100 % originaux",
     "Échange sous 7 jours",
   ],
   hero: [],
