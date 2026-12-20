@@ -5,10 +5,10 @@ import { DEFAULT_SITE, type ShopSettings } from "./site";
 import type { Shoe } from "./types";
 
 // Référencement : URL publique, balises de partage et données structurées (schema.org).
-// Domaine définitif : définir VITE_SITE_URL (ex. https://brandscity.tn) dans l'hébergeur.
+// Domaine officiel : https://www.brands-city.tn (VITE_SITE_URL permet de le remplacer).
 
 export const SITE_URL = (
-  (import.meta.env.VITE_SITE_URL as string | undefined) || "https://brands-city.vercel.app"
+  (import.meta.env.VITE_SITE_URL as string | undefined) || "https://www.brands-city.tn"
 ).replace(/\/$/, "");
 export const SITE_NAME = "Brands City";
 
