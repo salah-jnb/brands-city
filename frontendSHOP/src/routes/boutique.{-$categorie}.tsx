@@ -3,6 +3,7 @@ import { zodValidator } from "@tanstack/zod-adapter";
 import { Catalog } from "@/components/shop/Catalog";
 import { CATEGORIES, shoesQuery } from "@/lib/catalog";
 import { SEARCH_DEFAULTS, catalogSearch } from "@/lib/catalog-search";
+import { breadcrumbLd, seo, SITE_NAME } from "@/lib/seo";
 
 export const Route = createFileRoute("/boutique/{-$categorie}")({
   validateSearch: zodValidator(catalogSearch),
@@ -10,18 +11,24 @@ export const Route = createFileRoute("/boutique/{-$categorie}")({
   loader: ({ context }) => context.queryClient.ensureQueryData(shoesQuery()),
   head: ({ params }) => {
     const c = CATEGORIES.find((x) => x.slug === params.categorie);
-    const t = `${c ? c.label : "Boutique"} — Brands City`;
-    const d = "Sneakers livrées partout en Tunisie, paiement à la livraison.";
-    return {
-      meta: [
-        { title: t },
-        { name: "description", content: d },
-        { property: "og:title", content: t },
-        { property: "og:description", content: d },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-    };
+    const path = c ? `/boutique/${c.slug}` : "/boutique";
+    const crumbs = [
+      { name: "Accueil", path: "/" },
+      { name: "Boutique", path: "/boutique" },
+      ...(c ? [{ name: c.label, path }] : []),
+    ];
+    return seo({
+      title: c
+        ? `${c.label} homme & femme en Tunisie — ${SITE_NAME}`
+        : `Boutique sneakers en Tunisie — Nike, Adidas, New Balance | ${SITE_NAME}`,
+      description: c
+        ? `${c.label} Nike, Adidas, New Balance… en Tunisie, nouveautés et promos. Livraison dans les 24 gouvernorats en 24–72h, paiement à la livraison.`
+        : "Toutes nos sneakers en Tunisie : Nike, Adidas, New Balance, running, basket, sandales. Livraison 24–72h partout en Tunisie, paiement à la livraison.",
+      // Filtres, tri et pagination : l'URL canonique reste la page de base.
+      path,
+      noindex: !!params.categorie && !c,
+      jsonLd: [breadcrumbLd(crumbs)],
+    });
   },
   component: Page,
 });

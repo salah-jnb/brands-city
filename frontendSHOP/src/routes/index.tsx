@@ -6,30 +6,30 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { SocialIcons } from "@/components/shop/SocialIcons";
 import { brandsOf, shoesQuery, slugBrand } from "@/lib/catalog";
 import { discountPct, totalStock } from "@/lib/format";
-import { useShop, useSite, waHref } from "@/lib/site";
+import { siteQuery, useShop, useSite, waHref } from "@/lib/site";
+import { organizationLd, seo, websiteLd } from "@/lib/seo";
 import { Lines, SmartLink } from "@/components/shop/SmartLink";
 import { IMG } from "@/lib/images";
 import type { Shoe } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(shoesQuery()),
-  head: () => ({
-    meta: [
-      { title: "Brands City — Sneakers en Tunisie" },
-      {
-        name: "description",
-        content:
-          "Nike, Adidas, New Balance… Sneakers livrées partout en Tunisie en 24–72h. Paiement à la livraison.",
-      },
-      { property: "og:title", content: "Brands City — Sneakers originales en Tunisie" },
-      {
-        property: "og:description",
-        content: "Livraison partout en Tunisie, paiement à la livraison.",
-      },
-      { property: "og:type", content: "website" },
-    ],
-  }),
+  loader: async ({ context }) => {
+    const [, site] = await Promise.all([
+      context.queryClient.ensureQueryData(shoesQuery()),
+      context.queryClient.ensureQueryData(siteQuery()),
+    ]);
+    return { settings: site.settings };
+  },
+  head: ({ loaderData }) =>
+    seo({
+      title: "Brands City — Sneakers en Tunisie, paiement à la livraison",
+      description:
+        "Boutique de sneakers en Tunisie : Nike, Adidas, New Balance… Livraison dans les 24 gouvernorats en 24–72h, paiement à la livraison et échange sous 7 jours.",
+      path: "/",
+      imageAlt: "Le magasin Brands City",
+      jsonLd: [organizationLd(loaderData?.settings), websiteLd()],
+    }),
   component: Index,
 });
 
@@ -144,6 +144,9 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
       className="relative h-[78vh] min-h-[480px] overflow-hidden bg-ink text-ink-foreground md:h-[86vh]"
       aria-roledescription="carrousel"
     >
+      <h1 className="sr-only">
+        Brands City — boutique de sneakers en Tunisie, paiement à la livraison
+      </h1>
       {slides.map((s, k) => (
         <div
           key={k}
@@ -173,14 +176,14 @@ function Hero({ shoes }: { shoes: Shoe[] }) {
             >
               {s.kicker}
             </p>
-            <h1
+            <h2
               className={cn(
                 "font-display text-[16vw] leading-[0.85] md:text-[9rem]",
                 k === i && "animate-fade-up",
               )}
             >
               <Lines text={s.title} />
-            </h1>
+            </h2>
             <div className="mt-8 flex flex-wrap gap-3">
               {s.ctaLabel && (
                 <SmartLink

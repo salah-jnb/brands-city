@@ -3,6 +3,7 @@ import { zodValidator } from "@tanstack/zod-adapter";
 import { Catalog } from "@/components/shop/Catalog";
 import { brandFromSlug, shoesQuery } from "@/lib/catalog";
 import { SEARCH_DEFAULTS, catalogSearch } from "@/lib/catalog-search";
+import { breadcrumbLd, seo, SITE_NAME } from "@/lib/seo";
 
 export const Route = createFileRoute("/marque/$brand")({
   validateSearch: zodValidator(catalogSearch),
@@ -13,19 +14,22 @@ export const Route = createFileRoute("/marque/$brand")({
     if (!brand) throw notFound();
     return { brand };
   },
-  head: ({ loaderData }) => {
-    const t = `${loaderData?.brand ?? "Marque"} — Brands City`;
-    const d = `Toutes les sneakers ${loaderData?.brand ?? ""} chez Brands City, livrées en Tunisie.`;
-    return {
-      meta: [
-        { title: t },
-        { name: "description", content: d },
-        { property: "og:title", content: t },
-        { property: "og:description", content: d },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
+  head: ({ loaderData, params }) => {
+    const brand = loaderData?.brand;
+    if (!brand) return { meta: [{ title: `Marque — ${SITE_NAME}` }] };
+    const path = `/marque/${params.brand}`;
+    return seo({
+      title: `${brand} Tunisie — Sneakers ${brand} homme & femme | ${SITE_NAME}`,
+      description: `Toutes les sneakers ${brand} en Tunisie chez ${SITE_NAME} : nouveautés et promos, livraison 24–72h dans les 24 gouvernorats, paiement à la livraison.`,
+      path,
+      jsonLd: [
+        breadcrumbLd([
+          { name: "Accueil", path: "/" },
+          { name: "Boutique", path: "/boutique" },
+          { name: brand, path },
+        ]),
       ],
-    };
+    });
   },
   notFoundComponent: () => <div className="py-24 text-center">Marque introuvable.</div>,
   errorComponent: () => (

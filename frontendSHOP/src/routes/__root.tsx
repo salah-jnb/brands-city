@@ -19,6 +19,7 @@ import { CartDrawer } from "@/components/shop/CartDrawer";
 import { WhatsAppFab } from "@/components/shop/WhatsAppFab";
 import { Toaster } from "@/components/ui/sonner";
 import { siteQuery } from "@/lib/site";
+import { DEFAULT_IMAGE, SITE_NAME } from "@/lib/seo";
 
 // Applique le thème avant le premier rendu (évite le flash clair → sombre).
 const THEME_SCRIPT = `try{var t=localStorage.getItem("bc_theme");if(t==="dark"||(!t&&location.pathname.indexOf("/admin")===0&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
@@ -93,15 +94,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Brands City — Sneakers originales en Tunisie" },
+      { title: "Brands City — Sneakers en Tunisie" },
       {
         name: "description",
-        content: "Sneakers livrées partout en Tunisie. Paiement à la livraison.",
+        content:
+          "Sneakers Nike, Adidas, New Balance… livrées partout en Tunisie en 24–72h. Paiement à la livraison.",
       },
       { name: "google-site-verification", content: "a1p0o3iI0CtlPcBcztbQCL4wjQgQjPbS89c1cAjL598" },
       { name: "theme-color", content: "#0a0a0a" },
-      { property: "og:site_name", content: "Brands City" },
+      { name: "format-detection", content: "telephone=no" },
+      { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "fr_TN" },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: DEFAULT_IMAGE },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: DEFAULT_IMAGE },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

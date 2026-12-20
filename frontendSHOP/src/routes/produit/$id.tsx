@@ -24,9 +24,10 @@ import {
 import { ProductCard } from "@/components/shop/ProductCard";
 import { SizeGuide } from "@/components/shop/SizeGuide";
 import { PromoCountdown } from "@/components/shop/PromoCountdown";
-import { shoeQuery, shoesQuery, slugBrand } from "@/lib/catalog";
+import { CATEGORIES, shoeQuery, shoesQuery, slugBrand } from "@/lib/catalog";
 import { colorStock, discountPct, formatDT } from "@/lib/format";
-import { shippingText, telHref, useShop, waHref } from "@/lib/site";
+import { shippingText, siteQuery, telHref, useShop, waHref } from "@/lib/site";
+import { breadcrumbLd, clip, productLd, seo, SITE_NAME } from "@/lib/seo";
 import { addToCart, favStore, pushRecent, recentStore, toggleFav } from "@/lib/store";
 import type { Shoe } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -34,27 +35,43 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/produit/$id")({
   validateSearch: z.object({ couleur: z.string().optional() }),
   loader: async ({ context, params }) => {
-    const shoe = await context.queryClient.ensureQueryData(shoeQuery(params.id));
+    const [shoe, site] = await Promise.all([
+      context.queryClient.ensureQueryData(shoeQuery(params.id)),
+      context.queryClient.ensureQueryData(siteQuery()),
+    ]);
     if (!shoe) throw notFound();
     void context.queryClient.prefetchQuery(shoesQuery());
-    return { title: `${shoe.brand} ${shoe.name}`, image: shoe.image_url, price: shoe.price };
-  },
-  head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Produit — Brands City" }] };
-    const t = `${loaderData.title} — Brands City`;
-    const d = `${loaderData.title} à ${formatDT(loaderData.price)}. Livraison partout en Tunisie, paiement à la livraison.`;
+    const name = `${shoe.brand} ${shoe.name}`;
+    const cat = CATEGORIES.find((c) => c.slug === shoe.category);
+    const promo = shoe.compare_at_price && shoe.compare_at_price > shoe.price;
+    const lead = shoe.description
+      ? clip(shoe.description, 90)
+      : `${name}${promo ? " en promo" : ""} à ${formatDT(shoe.price)}.`;
     return {
-      meta: [
-        { title: t },
-        { name: "description", content: d },
-        { property: "og:title", content: t },
-        { property: "og:description", content: d },
-        { property: "og:type", content: "product" },
-        ...(loaderData.image ? [{ property: "og:image", content: loaderData.image }] : []),
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
+      seo: seo({
+        title: `${name} — Prix en Tunisie | ${SITE_NAME}`,
+        description: clip(
+          `${lead} Livraison partout en Tunisie en 24–72h, paiement à la livraison, échange sous 7 jours.`,
+        ),
+        path: `/produit/${shoe.id}`,
+        image: shoe.image_url,
+        imageAlt: name,
+        type: "product",
+        jsonLd: [
+          productLd(shoe, site.settings),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            cat
+              ? { name: cat.label, path: `/boutique/${cat.slug}` }
+              : { name: "Boutique", path: "/boutique" },
+            { name: shoe.brand, path: `/marque/${slugBrand(shoe.brand)}` },
+            { name, path: `/produit/${shoe.id}` },
+          ]),
+        ],
+      }),
     };
   },
+  head: ({ loaderData }) => loaderData?.seo ?? { meta: [{ title: `Produit — ${SITE_NAME}` }] },
   notFoundComponent: () => (
     <div className="mx-auto max-w-md py-28 text-center">
       <h1 className="font-display text-4xl">Produit introuvable</h1>
@@ -234,10 +251,16 @@ function ProductPage() {
         <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">
-                {shoe.brand}
-              </p>
-              <h1 className="mt-2 font-display text-4xl md:text-5xl">{shoe.name}</h1>
+              <h1>
+                <Link
+                  to="/marque/$brand"
+                  params={{ brand: slugBrand(shoe.brand) }}
+                  className="block text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground"
+                >
+                  {shoe.brand}
+                </Link>
+                <span className="mt-2 block font-display text-4xl md:text-5xl">{shoe.name}</span>
+              </h1>
             </div>
             <button
               onClick={() => toggleFav(shoe.id)}

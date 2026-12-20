@@ -9,18 +9,31 @@ import {
 import { SocialIcons } from "@/components/shop/SocialIcons";
 import { formatDT } from "@/lib/format";
 import { shippingText, telHref, useShop, waHref } from "@/lib/site";
+import { breadcrumbLd, seo, SITE_NAME } from "@/lib/seo";
 
 export const Route = createFileRoute("/aide")({
-  head: () => ({
-    meta: [
-      { title: "Aide, livraison & échanges — Brands City" },
-      {
-        name: "description",
-        content:
-          "Livraison partout en Tunisie, paiement à la livraison, échanges sous 7 jours. Toutes les réponses à tes questions.",
-      },
-    ],
-  }),
+  head: () =>
+    seo({
+      title: `Aide, livraison & échanges — ${SITE_NAME}`,
+      description:
+        "Livraison partout en Tunisie en 24–72h, paiement à la livraison, échange sous 7 jours, guide des tailles. Toutes les réponses à tes questions.",
+      path: "/aide",
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQ.map(([q, a]) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+        breadcrumbLd([
+          { name: "Accueil", path: "/" },
+          { name: "Aide", path: "/aide" },
+        ]),
+      ],
+    }),
   component: Help,
 });
 

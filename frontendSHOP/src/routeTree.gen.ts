@@ -15,6 +15,7 @@ import { Route as AideRouteImport } from './routes/aide'
 import { Route as CommandeRouteImport } from './routes/commande'
 import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as PanierRouteImport } from './routes/panier'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminClientsRouteImport } from './routes/admin/clients'
@@ -60,6 +61,11 @@ const FavorisRoute = FavorisRouteImport.update({
 const PanierRoute = PanierRouteImport.update({
   id: '/panier',
   path: '/panier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/commande': typeof CommandeRoute
   '/favoris': typeof FavorisRoute
   '/panier': typeof PanierRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/clients': typeof AdminClientsRoute
   '/admin/commandes': typeof AdminCommandesRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/commande': typeof CommandeRoute
   '/favoris': typeof FavorisRoute
   '/panier': typeof PanierRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/clients': typeof AdminClientsRoute
   '/admin/commandes': typeof AdminCommandesRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/commande': typeof CommandeRoute
   '/favoris': typeof FavorisRoute
   '/panier': typeof PanierRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/clients': typeof AdminClientsRoute
   '/admin/commandes': typeof AdminCommandesRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/commande'
     | '/favoris'
     | '/panier'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/clients'
     | '/admin/commandes'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/commande'
     | '/favoris'
     | '/panier'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/clients'
     | '/admin/commandes'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/commande'
     | '/favoris'
     | '/panier'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/clients'
     | '/admin/commandes'
@@ -297,6 +309,7 @@ export interface RootRouteChildren {
   CommandeRoute: typeof CommandeRoute
   FavorisRoute: typeof FavorisRoute
   PanierRoute: typeof PanierRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiNotifyOrderRoute: typeof ApiNotifyOrderRoute
   BoutiqueChar123CategorieChar125Route: typeof BoutiqueChar123CategorieChar125Route
@@ -348,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: '/panier'
       fullPath: '/panier'
       preLoaderRoute: typeof PanierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -498,6 +518,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommandeRoute: CommandeRoute,
   FavorisRoute: FavorisRoute,
   PanierRoute: PanierRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiNotifyOrderRoute: ApiNotifyOrderRoute,
   BoutiqueChar123CategorieChar125Route: BoutiqueChar123CategorieChar125Route,
