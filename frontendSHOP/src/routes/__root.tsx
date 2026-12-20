@@ -98,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: "Sneakers livrées partout en Tunisie. Paiement à la livraison.",
       },
+      { name: "google-site-verification", content: "a1p0o3iI0CtlPcBcztbQCL4wjQgQjPbS89c1cAjL598" },
       { name: "theme-color", content: "#0a0a0a" },
       { property: "og:site_name", content: "Brands City" },
       { property: "og:locale", content: "fr_TN" },
